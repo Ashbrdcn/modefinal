@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Mode7 App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+    :root {
+            --bg-dark: #050505;
+            --bg-card: #111111;
+            --bg-surface: #0b0b0b;
+            --text-main: #f5f5f5;
+            --text-muted: #c2c2c2;
+            --accent-red: #d62828;
+            --accent-hover: #ff3b3b;
+            --border: #262626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, rgba(255,255,255,0.08), transparent 55%), var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 80px rgba(0,0,0,0.65);
+        }
+
+        .auth-brand {
+            position: relative;
+            padding: 2.5rem 2.5rem 2rem;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(214, 40, 40, 0.15) 0%, rgba(0, 0, 0, 0.6) 100%);
+        }
+
+        .auth-brand-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .auth-brand-logo {
+            height: 40px;
+            width: 40px;
+            border-radius: 12px;
+            background: var(--accent-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.12em;
+            box-shadow: 0 8px 20px rgba(214, 40, 40, 0.35);
+        }
+
+        .auth-brand-title {
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .auth-tagline {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            max-width: 260px;
+        }
+
+        .auth-highlight {
+            margin-top: 2rem;
+        }
+
+        .auth-highlight-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.05);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+
+        .auth-highlight-badge span.dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent-red);
+        }
+
+        .auth-highlight-title {
+            margin-top: 1.25rem;
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+
+        .auth-highlight-text {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .auth-footer-note {
+            margin-top: 2.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .auth-form-side {
+            padding: 2.5rem 2.25rem;
+            background-color: var(--bg-card);
+        }
+
+        .auth-form-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-form-header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-main);
+        }
+
+        .auth-form-header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-control {
+            background-color: var(--bg-surface);
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .form-control:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.25);
+            border-color: var(--accent-red);
+            background-color: var(--bg-surface);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-auth-primary {
+            border-radius: 999px;
+            background-color: var(--accent-red);
+            border-color: var(--accent-red);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.7rem 1rem;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            box-shadow: 0 12px 30px rgba(214, 40, 40, 0.4);
+        }
+
+        .btn-auth-primary:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+            box-shadow: 0 16px 36px rgba(255, 59, 59, 0.45);
+        }
+
+        .btn-auth-google {
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            padding: 0.65rem 1rem;
+            width: 100%;
+        }
+
+        .btn-auth-google:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+            box-shadow: 0 10px 24px rgba(214, 40, 40, 0.25);
+        }
+
+        .auth-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .auth-meta a {
+            color: var(--accent-red);
+            text-decoration: none;
+        }
+
+        .auth-meta a:hover {
+            color: var(--accent-hover);
+        }
+
+        .flash-container {
+            margin-bottom: 1rem;
+        }
+
+        .alert {
+            border-radius: 999px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .auth-wrapper {
+                grid-template-columns: minmax(0, 1fr);
+                max-width: 480px;
+            }
+
+            .auth-brand {
+                display: none;
+            }
+
+            .auth-form-side {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <!-- Brand / Left Side -->
+        <div class="auth-brand">
+            <div>
+                <div class="auth-brand-header">
+                    <div class="auth-brand-logo">
+                        <span>MS</span>
+                    </div>
+                    <div>
+                        <div class="auth-brand-title">MODE S7VN</div>
+                        <div class="auth-tagline">Premium menswear and lifestyle essentials.</div>
+                    </div>
+                </div>
+
+                <div class="auth-highlight">
+                    <div class="auth-highlight-badge">
+                        <span class="dot"></span>
+                        <span>MEN'S APPAREL PLATFORM</span>
+                    </div>
+                    <div class="auth-highlight-title">Sign in to continue your Mode7 experience.</div>
+                    <div class="auth-highlight-text">
+                        Access your orders, track deliveries, and manage your buyer, seller, or rider account in one place.
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-footer-note">
+                By continuing, you agree to our Terms &amp; Conditions and Privacy Policy.
+            </div>
+        </div>
+
+        <!-- Form / Right Side -->
+        <div class="auth-form-side">
+            <div class="auth-form-header">
+                <h1>Welcome back</h1>
+                <p>Sign in with your email and password to continue.</p>
+            </div>
+
+            <!-- Flash messages -->
+            <div class="flash-container">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}" novalidate>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email address</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" required>
+                </div>
+
+                <div class="mb-2">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check form-check-sm">
+                        <input class="form-check-input" type="checkbox" value="" id="rememberMe" disabled>
+                        <label class="form-check-label auth-meta" for="rememberMe">
+                            Remember me
+                        </label>
+                    </div>
+                    <a href="{{ url_for('forgot_password') }}" class="auth-meta">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-auth-primary mb-3">
+                    Sign in
+                </button>
+            </form>
+
+            <div class="mb-3 text-center auth-meta">
+                <span class="text-muted">or</span>
+            </div>
+
+            <a href="{{ url_for('google_login') }}" class="btn btn-auth-google mb-4">
+                <i class="bi bi-google me-2"></i> Continue with Google
+            </a>
+
+            <div class="auth-meta text-center">
+                Don't have an account yet?
+                <a href="{{ url_for('signup') }}">Create an account</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

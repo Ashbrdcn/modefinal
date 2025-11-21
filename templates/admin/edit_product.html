@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --deep-black: #121212;
+            --crisp-white: #ffffff;
+            --bold-red: #dc3545;
+            --dark-gray: #1e1e1e;
+            --medium-gray: #2d2d2d;
+            --light-gray: #3a3a3a;
+            --text-muted: #aaaaaa;
+        }
+        
+        body {
+            background-color: var(--deep-black);
+            color: var(--crisp-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .admin-layout {
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            width: 240px;
+            background: var(--dark-gray);
+            color: var(--crisp-white);
+            border-right: 1px solid var(--medium-gray);
+            padding: 20px 16px;
+        }
+        
+        .admin-sidebar .brand {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--bold-red);
+        }
+        
+        .admin-sidebar .nav-link {
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .admin-sidebar .nav-link.active,
+        .admin-sidebar .nav-link:hover {
+            background: var(--bold-red);
+            color: var(--crisp-white);
+        }
+        
+        .admin-content {
+            padding: 24px;
+            background-color: var(--deep-black);
+        }
+        
+        /* Card styling */
+        .card {
+            background-color: var(--dark-gray);
+            border: 1px solid var(--medium-gray);
+            color: var(--crisp-white);
+        }
+        
+        .card-body {
+            color: var(--crisp-white);
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Form styling */
+        .form-control, .form-select {
+            background-color: var(--medium-gray);
+            border: 1px solid var(--light-gray);
+            color: var(--crisp-white);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background-color: var(--medium-gray);
+            border-color: var(--bold-red);
+            color: var(--crisp-white);
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+        
+        .form-label {
+            color: var(--crisp-white);
+            font-weight: 500;
+        }
+        
+        /* Button styling */
+        .btn-primary {
+            background-color: var(--bold-red);
+            border-color: var(--bold-red);
+        }
+        
+        .btn-primary:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+        
+        .btn-secondary {
+            background-color: var(--medium-gray);
+            border-color: var(--light-gray);
+            color: var(--crisp-white);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--light-gray);
+            border-color: var(--text-muted);
+            color: var(--crisp-white);
+        }
+        
+        /* Alert styling */
+        .alert {
+            border: none;
+            color: var(--crisp-white);
+        }
+        
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.2);
+        }
+        
+        .alert-success {
+            background-color: rgba(25, 135, 84, 0.2);
+        }
+        
+        .alert-info {
+            background-color: rgba(13, 110, 253, 0.2);
+        }
+        
+        .alert-warning {
+            background-color: rgba(255, 193, 7, 0.2);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark-gray);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--medium-gray);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--light-gray);
+        }
+        
+        /* Image styling */
+        .img-fluid {
+            border-radius: 8px;
+            border: 1px solid var(--medium-gray);
+        }
+        
+        /* Hover effects */
+        .card.shadow-sm {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card.shadow-sm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        /* Close button for alerts */
+        .btn-close {
+            filter: invert(1);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout d-flex">
+        <nav class="admin-sidebar d-flex flex-column">
+            <div class="brand mb-3">ADMIN</div>
+            <ul class="nav flex-column mb-4">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin') }}">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_users') }}">
+                        <i class="bi bi-people me-2"></i>Users
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('admin_products') }}">
+                        <i class="bi bi-box-seam me-2"></i>Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_orders') }}">
+                        <i class="bi bi-cart-check me-2"></i>Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_reports') }}">
+                        <i class="bi bi-graph-up me-2"></i>Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_notifications') }}">
+                        <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                </li>
+            </ul>
+            <div class="mt-auto small text-muted">
+                <a href="{{ url_for('landing') }}" class="nav-link px-0">&larr; Back to site</a>
+            </div>
+        </nav>
+        <main class="admin-content flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Edit Product</h2>
+                <a href="{{ url_for('admin_products') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Products
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <form method="POST">
+                                <div class="mb-3">
+                                    <label class="form-label">Product Name</label>
+                                    <input type="text" class="form-control" name="name" value="{{ product.name }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" name="description" rows="4">{{ product.description or '' }}</textarea>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Category</label>
+                                        <select class="form-select" name="category">
+                                            <option value="">Select Category</option>
+                                            {% for cat in categories %}
+                                            <option value="{{ cat }}" {{ 'selected' if product.category == cat }}>{{ cat }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status</label>
+                                        <select class="form-select" name="status" required>
+                                            <option value="active" {{ 'selected' if product.status == 'active' }}>Active</option>
+                                            <option value="inactive" {{ 'selected' if product.status == 'inactive' }}>Inactive</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Price (₱)</label>
+                                        <input type="number" step="0.01" class="form-control" name="price" value="{{ product.price }}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Stock</label>
+                                        <input type="number" class="form-control" name="stock" value="{{ product.stock or 0 }}" required>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-save"></i> Save Changes
+                                    </button>
+                                    <a href="{{ url_for('admin_products') }}" class="btn btn-secondary">Cancel</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6>Product Info</h6>
+                            {% if product.image %}
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.image) }}" class="img-fluid rounded mb-3" alt="{{ product.name }}">
+                            {% endif %}
+                            <p class="mb-2"><strong>Seller:</strong> {{ product.seller_name }} {{ product.seller_lastname }}</p>
+                            <p class="mb-2"><strong>Product ID:</strong> {{ product.id }}</p>
+                            <p class="mb-2"><strong>Created:</strong> {{ product.created_at.strftime('%Y-%m-%d') if product.created_at }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

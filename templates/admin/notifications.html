@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Notifications - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --deep-black: #121212;
+            --crisp-white: #ffffff;
+            --bold-red: #dc3545;
+            --dark-gray: #1e1e1e;
+            --medium-gray: #2d2d2d;
+            --light-gray: #3a3a3a;
+            --text-muted: #aaaaaa;
+        }
+        
+        body {
+            background-color: var(--deep-black);
+            color: var(--crisp-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .admin-layout {
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            width: 240px;
+            background: var(--dark-gray);
+            color: var(--crisp-white);
+            border-right: 1px solid var(--medium-gray);
+            padding: 20px 16px;
+        }
+        
+        .admin-sidebar .brand {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--bold-red);
+        }
+        
+        .admin-sidebar .nav-link {
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .admin-sidebar .nav-link.active,
+        .admin-sidebar .nav-link:hover {
+            background: var(--bold-red);
+            color: var(--crisp-white);
+        }
+        
+        .admin-content {
+            padding: 24px;
+            background-color: var(--deep-black);
+        }
+        
+        /* Card styling */
+        .card {
+            background-color: var(--dark-gray);
+            border: 1px solid var(--medium-gray);
+            color: var(--crisp-white);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2) !important;
+            border-color: var(--bold-red);
+        }
+        
+        .card-body {
+            color: var(--crisp-white);
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Notification type borders */
+        .border-danger {
+            border-color: var(--bold-red) !important;
+        }
+        
+        .border-warning {
+            border-color: #ffc107 !important;
+        }
+        
+        .border-info {
+            border-color: #0dcaf0 !important;
+        }
+        
+        .border-success {
+            border-color: #198754 !important;
+        }
+        
+        .border-primary {
+            border-color: #0d6efd !important;
+        }
+        
+        /* Button styling */
+        .btn-danger {
+            background-color: var(--bold-red);
+            border-color: var(--bold-red);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+        
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #000;
+        }
+        
+        .btn-info {
+            background-color: #0dcaf0;
+            border-color: #0dcaf0;
+            color: #000;
+        }
+        
+        .btn-success {
+            background-color: #198754;
+            border-color: #198754;
+        }
+        
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        
+        /* Alert styling */
+        .alert {
+            border: none;
+            color: var(--crisp-white);
+        }
+        
+        .alert-success {
+            background-color: rgba(25, 135, 84, 0.2);
+            border-left: 4px solid #198754;
+        }
+        
+        /* Badge styling */
+        .badge {
+            color: var(--crisp-white);
+        }
+        
+        .bg-danger {
+            background-color: var(--bold-red) !important;
+        }
+        
+        .bg-warning {
+            background-color: #ffc107 !important;
+            color: #000 !important;
+        }
+        
+        .bg-info {
+            background-color: #0dcaf0 !important;
+            color: #000 !important;
+        }
+        
+        .bg-success {
+            background-color: #198754 !important;
+        }
+        
+        .bg-primary {
+            background-color: #0d6efd !important;
+        }
+        
+        /* Icon colors */
+        .text-danger {
+            color: var(--bold-red) !important;
+        }
+        
+        .text-warning {
+            color: #ffc107 !important;
+        }
+        
+        .text-info {
+            color: #0dcaf0 !important;
+        }
+        
+        .text-success {
+            color: #198754 !important;
+        }
+        
+        .text-primary {
+            color: #0d6efd !important;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark-gray);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--medium-gray);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--light-gray);
+        }
+        
+        /* Notification card animations */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        
+        .notification-highlight {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout d-flex">
+        <nav class="admin-sidebar d-flex flex-column">
+            <div class="brand mb-3">ADMIN</div>
+            <ul class="nav flex-column mb-4">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin') }}">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_users') }}">
+                        <i class="bi bi-people me-2"></i>Users
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_products') }}">
+                        <i class="bi bi-box-seam me-2"></i>Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_orders') }}">
+                        <i class="bi bi-cart-check me-2"></i>Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_reports') }}">
+                        <i class="bi bi-graph-up me-2"></i>Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('admin_notifications') }}">
+                        <i class="bi bi-bell me-2"></i>Notifications
+                        {% if notifications and notifications|length > 0 %}
+                        <span class="badge bg-danger ms-2">{{ notifications|length }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            </ul>
+            <div class="mt-auto small text-muted">
+                <a href="{{ url_for('landing') }}" class="nav-link px-0">&larr; Back to site</a>
+            </div>
+        </nav>
+        <main class="admin-content flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>System Notifications</h2>
+                {% if notifications and notifications|length > 0 %}
+                <span class="badge bg-danger fs-6">{{ notifications|length }} Unread</span>
+                {% endif %}
+            </div>
+
+            {% if notifications %}
+                <div class="row g-3">
+                    {% for notif in notifications %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card shadow-sm border-start border-4 border-{{ notif.type }} notification-highlight">
+                            <div class="card-body">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <i class="bi {{ notif.icon }} fs-3 text-{{ notif.type }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="card-title mb-2">{{ notif.message }}</h6>
+                                        <a href="{{ notif.link }}" class="btn btn-sm btn-{{ notif.type }}">
+                                            View Details <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <span class="badge bg-{{ notif.type }} rounded-pill">{{ notif.count }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-success d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill me-3 fs-4"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">All Systems Operational</h5>
+                        <p class="mb-0">No pending notifications at this time.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add subtle animation to notification cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const notificationCards = document.querySelectorAll('.card');
+            notificationCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

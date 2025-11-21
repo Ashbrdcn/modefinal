@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --deep-black: #121212;
+            --crisp-white: #ffffff;
+            --bold-red: #dc3545;
+            --dark-gray: #1e1e1e;
+            --medium-gray: #2d2d2d;
+            --light-gray: #3a3a3a;
+            --text-muted: #aaaaaa;
+        }
+        
+        body {
+            background-color: var(--deep-black);
+            color: var(--crisp-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .admin-layout {
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            width: 240px;
+            background: var(--dark-gray);
+            color: var(--crisp-white);
+            border-right: 1px solid var(--medium-gray);
+            padding: 20px 16px;
+        }
+        
+        .admin-sidebar .brand {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--bold-red);
+        }
+        
+        .admin-sidebar .nav-link {
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .admin-sidebar .nav-link.active,
+        .admin-sidebar .nav-link:hover {
+            background: var(--bold-red);
+            color: var(--crisp-white);
+        }
+        
+        .admin-content {
+            padding: 24px;
+            background-color: var(--deep-black);
+        }
+        
+        /* Card styling */
+        .card {
+            background-color: var(--dark-gray);
+            border: 1px solid var(--medium-gray);
+            color: var(--crisp-white);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.1) !important;
+        }
+        
+        .card-header {
+            background-color: var(--medium-gray);
+            border-bottom: 1px solid var(--light-gray);
+            color: var(--crisp-white);
+        }
+        
+        .card-body {
+            color: var(--crisp-white);
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Form styling */
+        .form-control, .form-select {
+            background-color: var(--medium-gray);
+            border: 1px solid var(--light-gray);
+            color: var(--crisp-white);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background-color: var(--medium-gray);
+            border-color: var(--bold-red);
+            color: var(--crisp-white);
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+        
+        .form-label {
+            color: var(--crisp-white);
+            font-weight: 500;
+        }
+        
+        /* Button styling */
+        .btn-primary {
+            background-color: var(--bold-red);
+            border-color: var(--bold-red);
+        }
+        
+        .btn-primary:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+        
+        .btn-secondary {
+            background-color: var(--medium-gray);
+            border-color: var(--light-gray);
+            color: var(--crisp-white);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--light-gray);
+            border-color: var(--text-muted);
+            color: var(--crisp-white);
+        }
+        
+        .btn-danger {
+            background-color: var(--bold-red);
+            border-color: var(--bold-red);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+        
+        /* Alert styling */
+        .alert {
+            border: none;
+            color: var(--crisp-white);
+        }
+        
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.2);
+            border-left: 4px solid var(--bold-red);
+        }
+        
+        .alert-success {
+            background-color: rgba(25, 135, 84, 0.2);
+            border-left: 4px solid #198754;
+        }
+        
+        .alert-info {
+            background-color: rgba(13, 110, 253, 0.2);
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .alert-warning {
+            background-color: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #ffc107;
+        }
+        
+        /* Badge styling */
+        .badge {
+            color: var(--crisp-white);
+            font-weight: 500;
+        }
+        
+        .bg-success {
+            background-color: #198754 !important;
+        }
+        
+        .bg-warning {
+            background-color: #ffc107 !important;
+            color: #000 !important;
+        }
+        
+        .bg-danger {
+            background-color: var(--bold-red) !important;
+        }
+        
+        .bg-info {
+            background-color: #0dcaf0 !important;
+            color: #000 !important;
+        }
+        
+        /* Image styling */
+        .img-fluid {
+            border-radius: 8px;
+            border: 1px solid var(--medium-gray);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark-gray);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--medium-gray);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--light-gray);
+        }
+        
+        /* Close button for alerts */
+        .btn-close {
+            filter: invert(1);
+        }
+        
+        /* Status indicators */
+        .status-indicator {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        /* Price styling */
+        .price-highlight {
+            color: var(--bold-red);
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        /* Section headers */
+        .section-title {
+            color: var(--crisp-white);
+            border-bottom: 2px solid var(--bold-red);
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout d-flex">
+        <nav class="admin-sidebar d-flex flex-column">
+            <div class="brand mb-3">ADMIN</div>
+            <ul class="nav flex-column mb-4">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin') }}">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_users') }}">
+                        <i class="bi bi-people me-2"></i>Users
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_products') }}">
+                        <i class="bi bi-box-seam me-2"></i>Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('admin_orders') }}">
+                        <i class="bi bi-cart-check me-2"></i>Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_reports') }}">
+                        <i class="bi bi-graph-up me-2"></i>Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin_notifications') }}">
+                        <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                </li>
+            </ul>
+            <div class="mt-auto small text-muted">
+                <a href="{{ url_for('landing') }}" class="nav-link px-0">&larr; Back to site</a>
+            </div>
+        </nav>
+        <main class="admin-content flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Order Details: <span class="text-danger">{{ order.order_number }}</span></h2>
+                <a href="{{ url_for('admin_orders') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Orders
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Order Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Order Number:</strong> {{ order.order_number }}</p>
+                                    <p><strong>Status:</strong> 
+                                        <span class="badge bg-{{ 'success' if order.status == 'completed' else 'warning' if order.status == 'processing' else 'danger' if order.status == 'cancelled' else 'info' }}">
+                                            {{ order.status|replace('_', ' ')|title }}
+                                        </span>
+                                    </p>
+                                    <p><strong>Date:</strong> {{ order.created_at.strftime('%Y-%m-%d %H:%M:%S') if order.created_at }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+                                    <p><strong>Total Price:</strong> <span class="price-highlight">₱{{ '%.2f'|format(order.total_price) }}</span></p>
+                                    {% if order.delivery_status %}
+                                    <p><strong>Delivery Status:</strong> 
+                                        <span class="badge bg-info">{{ order.delivery_status|replace('_', ' ')|title }}</span>
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-box me-2"></i>Product Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                {% if order.product_image %}
+                                <div class="col-md-3">
+                                    <img src="{{ url_for('static', filename='uploads/products/' + order.product_image) }}" class="img-fluid rounded" alt="{{ order.product_name }}">
+                                </div>
+                                {% endif %}
+                                <div class="col-md-9">
+                                    <h6 class="text-white">{{ order.product_name }}</h6>
+                                    <p class="text-muted small">{{ order.product_description or 'No description available' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-person me-2"></i>Buyer Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Name:</strong> {{ order.buyer_first_name }} {{ order.buyer_last_name }}</p>
+                            <p><strong>Email:</strong> {{ order.buyer_email }}</p>
+                            {% if order.buyer_phone %}
+                            <p><strong>Phone:</strong> {{ order.buyer_phone }}</p>
+                            {% endif %}
+                            {% if order.buyer_street %}
+                            <p><strong>Address:</strong><br>
+                                <span class="text-muted">
+                                    {{ order.buyer_street }}, {{ order.buyer_barangay }},<br>
+                                    {{ order.buyer_municipality }}, {{ order.buyer_province }}
+                                </span>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-shop me-2"></i>Seller Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Name:</strong> {{ order.seller_first_name }} {{ order.seller_last_name }}</p>
+                            <p><strong>Email:</strong> {{ order.seller_email }}</p>
+                            {% if order.seller_phone %}
+                            <p><strong>Phone:</strong> {{ order.seller_phone }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if order.rider_first_name %}
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-bicycle me-2"></i>Rider Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Name:</strong> {{ order.rider_first_name }} {{ order.rider_last_name }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if order.status != 'refunded' and order.status != 'cancelled' %}
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-arrow-counterclockwise me-2"></i>Process Refund</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="{{ url_for('admin_process_refund', order_id=order.id) }}">
+                                <div class="mb-3">
+                                    <label class="form-label">Refund Amount (₱)</label>
+                                    <input type="number" step="0.01" class="form-control" name="refund_amount" value="{{ order.total_price }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Reason</label>
+                                    <textarea class="form-control" name="refund_reason" rows="3" placeholder="Enter refund reason..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to process this refund?')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Process Refund
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --deep-black: #121212;
+            --crisp-white: #ffffff;
+            --bold-red: #dc3545;
+            --dark-gray: #1e1e1e;
+            --medium-gray: #2d2d2d;
+            --light-gray: #3a3a3a;
+            --text-muted: #dddddd;
+            --border: #444444;
+        }
+
+        body {
+            background: var(--deep-black);
+            color: var(--crisp-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            background: var(--dark-gray);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .recent-orders-table th,
+        .recent-orders-table td {
+            border-color: var(--border) !important;
+        }
+
+        .recent-orders-table thead th {
+            color: var(--crisp-white);
+            background-color: var(--medium-gray);
+        }
+
+        .analytics-card-body {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .analytics-chart {
+            width: 100% !important;
+            height: 140px !important;
+            max-height: 180px;
+        }
+
+        /* Top Bar Styling */
+        .top-bar {
+            background: var(--dark-gray);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar h5 {
+            color: var(--crisp-white);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--crisp-white);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bold-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--crisp-white);
+        }
+
+        /* Stats Cards */
+        .stats-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--crisp-white);
+            font-size: 24px;
+        }
+
+        .stats-card-1 {
+            background: linear-gradient(135deg, var(--bold-red) 0%, #c82333 100%);
+        }
+
+        .stats-card-2 {
+            background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+        }
+
+        .stats-card-3 {
+            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+        }
+
+        .stats-card-4 {
+            background: linear-gradient(135deg, #ffc107 0%, #ffca2c 100%);
+            color: var(--deep-black) !important;
+        }
+
+        /* Button Styling */
+        .btn-primary {
+            background: var(--bold-red);
+            border-color: var(--bold-red);
+            color: var(--crisp-white);
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: #c82333;
+            border-color: #bd2130;
+        }
+
+        .btn-outline-primary {
+            color: var(--bold-red);
+            border-color: var(--bold-red);
+            background: transparent;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--bold-red);
+            border-color: var(--bold-red);
+            color: var(--crisp-white);
+        }
+
+        /* Badge Styling */
+        .badge.bg-warning {
+            background: #ffc107 !important;
+            color: var(--deep-black) !important;
+        }
+
+        .badge.bg-primary {
+            background: #0d6efd !important;
+            color: var(--crisp-white) !important;
+        }
+
+        .badge.bg-success {
+            background: #198754 !important;
+            color: var(--crisp-white) !important;
+        }
+
+        .badge.bg-danger {
+            background: var(--bold-red) !important;
+            color: var(--crisp-white) !important;
+        }
+
+        /* Table Styling */
+        .table {
+            color: var(--crisp-white);
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .table-hover > tbody > tr:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--dark-gray);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        /* Main Content Padding */
+        .main-content {
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    {% include 'components/seller_nav.html' %}
+    
+    <div class="main-content">
+        <div class="top-bar">
+            <h5>Dashboard</h5>
+            <div class="user-info">
+                <div>
+                    <div style="font-weight: 600; font-size: 14px;">{{ session.first_name }} {{ session.get('last_name', '') }}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Seller Account</div>
+                </div>
+                <div class="user-avatar">{{ session.first_name[0] }}{{ session.get('last_name', ' ')[0] }}</div>
+            </div>
+        </div>
+
+        <div style="padding: 24px;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const flashes = [
+                        {% for category, message in messages %}
+                        {category: '{{ category }}', message: {{ message|tojson }}},
+                        {% endfor %}
+                    ];
+                    flashes.forEach(f => {
+                        let type = 'info';
+                        if (f.category === 'success') type = 'success';
+                        else if (f.category === 'error' || f.category === 'danger' || f.category === 'warning') type = 'error';
+                        if (window.showToast) {
+                            window.showToast(type, f.message);
+                        }
+                    });
+                });
+            </script>
+            {% endif %}
+            {% endwith %}
+
+            <h2 class="mb-4">Dashboard Overview</h2>
+            
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="stats-card-icon stats-card-1">
+                                        <i class="bi bi-box-seam"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="mb-0">{{ total_products }}</h3>
+                                    <p class="text-muted mb-0">Active listings in your store</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="stats-card-icon stats-card-2">
+                                        <i class="bi bi-cart-check"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="mb-0">{{ total_orders }}</h3>
+                                    <p class="text-muted mb-0">All orders placed for your products</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="stats-card-icon stats-card-3">
+                                        <i class="bi bi-currency-dollar"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="mb-0">₱{{ "%.2f"|format(total_revenue) }}</h3>
+                                    <p class="text-muted mb-0">Revenue from completed orders</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="stats-card-icon stats-card-4">
+                                        <i class="bi bi-clock-history"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="mb-0">{{ pending_orders }}</h3>
+                                    <p class="text-muted mb-0">Orders waiting for your confirmation or processing</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="mb-3">Quick Actions</h5>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="{{ url_for('seller_products') }}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-2"></i>Manage Products
+                                </a>
+                                <a href="{{ url_for('seller_orders') }}" class="btn btn-outline-primary">
+                                    <i class="bi bi-cart-check me-2"></i>View Orders
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports & Analytics -->
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-3 analytics-card-body">
+                            <h5 class="mb-2">Reports &amp; Analytics</h5>
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="small text-muted mb-1">Sales last 7 days</div>
+                                    <canvas id="salesChart" class="analytics-chart"></canvas>
+                                </div>
+                                <div class="col-6 mt-2">
+                                    <div class="small text-muted mb-1">Revenue by category</div>
+                                    <canvas id="categoryChart" class="analytics-chart"></canvas>
+                                </div>
+                                <div class="col-6 mt-2">
+                                    <div class="small text-muted mb-1">Orders by status</div>
+                                    <canvas id="statusChart" class="analytics-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">Recent Orders</h5>
+                                <a href="{{ url_for('seller_orders') }}" class="small text-muted text-decoration-none">
+                                    View all orders <i class="bi bi-arrow-right-short"></i>
+                                </a>
+                            </div>
+                            {% if recent_orders %}
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0 recent-orders-table table-striped table-hover">
+                                    <thead>
+                                        <tr class="text-muted">
+                                            <th>Order #</th>
+                                            <th>Product</th>
+                                            <th>Buyer</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Total</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for ro in recent_orders %}
+                                        <tr>
+                                            <td><span class="fw-semibold">{{ ro.order_number }}</span></td>
+                                            <td>{{ ro.product_name }}</td>
+                                            <td>{{ ro.buyer_first_name }} {{ ro.buyer_last_name }}</td>
+                                            <td>
+                                                {% if ro.status == 'pending' %}
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                                {% elif ro.status == 'processing' %}
+                                                <span class="badge bg-primary">Processing</span>
+                                                {% elif ro.status == 'completed' %}
+                                                <span class="badge bg-success">Completed</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">Cancelled</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end pe-4">₱{{ "%.2f"|format(ro.total_price) }}</td>
+                                            <td class="small ps-2">{{ ro.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted mb-0">No orders yet. New orders will appear here once buyers purchase your products.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function() {
+            const statusData = {{ chart_status_data|tojson }};
+            const salesLabels = {{ chart_sales_labels|tojson }};
+            const salesData = {{ chart_sales_data|tojson }};
+            const categoryLabels = {{ chart_category_labels|tojson }};
+            const categoryData = {{ chart_category_data|tojson }};
+
+            // Sales line chart
+            const salesCtx = document.getElementById('salesChart');
+            if (salesCtx && Array.isArray(salesLabels) && salesLabels.length) {
+                new Chart(salesCtx, {
+                    type: 'line',
+                    data: {
+                        labels: salesLabels,
+                        datasets: [{
+                            label: 'Sales (₱)',
+                            data: salesData,
+                            borderColor: '#dc3545',
+                            backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#dc3545'
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: {
+                                ticks: { color: 'var(--text-muted)' },
+                                grid: { color: 'var(--border)' }
+                            },
+                            y: {
+                                ticks: { color: 'var(--text-muted)' },
+                                grid: { color: 'var(--border)' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Category pie chart
+            const catCtx = document.getElementById('categoryChart');
+            if (catCtx && Array.isArray(categoryLabels) && categoryLabels.length) {
+                const palette = ['#dc3545','#198754','#0d6efd','#ffc107','#6f42c1','#fd7e14'];
+                new Chart(catCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            data: categoryData,
+                            backgroundColor: categoryLabels.map((_, i) => palette[i % palette.length]),
+                            borderColor: 'var(--dark-gray)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: {
+                                labels: { color: 'var(--text-muted)', boxWidth: 10 }
+                            }
+                        },
+                        cutout: '60%',
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            // Status pie chart
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx && statusData) {
+                const labels = ['Pending','Processing','Completed','Cancelled'];
+                const data = [
+                    statusData.pending || 0,
+                    statusData.processing || 0,
+                    statusData.completed || 0,
+                    statusData.cancelled || 0,
+                ];
+                const palette = ['#ffc107','#0d6efd','#198754','#dc3545'];
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: palette,
+                            borderColor: 'var(--dark-gray)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: {
+                                labels: { color: 'var(--text-muted)', boxWidth: 10 }
+                            }
+                        },
+                        cutout: '60%',
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

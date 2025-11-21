@@ -1,0 +1,452 @@
+<!-- Buyer Navigation Component -->
+<style>
+    :root {
+        --deep-black: #121212;
+        --crisp-white: #ffffff;
+        --bold-red: #dc3545;
+        --dark-gray: #1e1e1e;
+        --medium-gray: #2d2d2d;
+        --light-gray: #3a3a3a;
+        --text-muted: #dddddd;
+        --border: #444444;
+    }
+
+    .buyer-navbar {
+        background-color: var(--deep-black);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        padding: 0;
+        position: sticky;
+        top: 0;
+        z-index: 1050;
+    }
+    
+    .buyer-navbar .navbar-brand {
+        color: var(--crisp-white) !important;
+        font-weight: 700;
+        font-size: 24px;
+        padding: 15px 0;
+    }
+    
+    .buyer-navbar .nav-link {
+        color: var(--text-muted) !important;
+        font-weight: 500;
+        padding: 15px 20px !important;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+    
+    .buyer-navbar .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 20%;
+        right: 20%;
+        bottom: 0;
+        height: 2px;
+        background-color: var(--bold-red);
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 0.2s ease;
+    }
+    
+    .buyer-navbar .nav-link:hover {
+        color: var(--bold-red) !important;
+        background-color: rgba(220, 53, 69, 0.1);
+    }
+    
+    .buyer-navbar .nav-link:hover::after,
+    .buyer-navbar .nav-link.active::after {
+        transform: scaleX(1);
+    }
+    
+    .buyer-navbar .nav-link.active {
+        color: var(--bold-red) !important;
+        background: transparent;
+    }
+    
+    .buyer-navbar .nav-link i {
+        margin-right: 8px;
+        font-size: 18px;
+    }
+    
+    .cart-badge {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        background: var(--bold-red);
+        color: var(--crisp-white);
+        border-radius: 50%;
+        padding: 2px 6px;
+        font-size: 11px;
+        font-weight: bold;
+        min-width: 18px;
+        text-align: center;
+    }
+    
+    .user-dropdown .dropdown-toggle {
+        color: var(--crisp-white) !important;
+        background: var(--dark-gray);
+        border: 1px solid var(--border);
+        border-radius: 50px;
+        padding: 8px 20px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .user-dropdown .dropdown-toggle:hover {
+        background: var(--medium-gray);
+        border-color: var(--bold-red);
+        color: var(--bold-red) !important;
+    }
+    
+    .user-dropdown .dropdown-menu {
+        background: var(--dark-gray);
+        border: 1px solid var(--border);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        border-radius: 10px;
+        margin-top: 10px;
+    }
+    
+    .user-dropdown .dropdown-item {
+        padding: 12px 20px;
+        transition: all 0.3s;
+        color: var(--text-muted);
+        background: var(--dark-gray);
+    }
+    
+    .user-dropdown .dropdown-item:hover {
+        background: var(--medium-gray);
+        color: var(--bold-red);
+    }
+    
+    .user-dropdown .dropdown-item i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+    }
+
+    .user-dropdown .dropdown-item.text-danger:hover {
+        background: rgba(220, 53, 69, 0.1);
+        color: var(--bold-red) !important;
+    }
+
+    /* Toast notifications */
+    #globalToastContainer {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 2000;
+    }
+
+    .flash-toast {
+        min-width: 260px;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        background: var(--dark-gray);
+        color: var(--crisp-white);
+        border: 1px solid var(--border);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        opacity: 0;
+        transform: translateX(20px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .flash-toast.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .flash-toast.success {
+        border-left: 4px solid var(--bold-red);
+    }
+
+    .flash-toast.error {
+        border-left: 4px solid #c82333;
+    }
+
+    .flash-toast.info {
+        border-left: 4px solid #0d6efd;
+    }
+
+    /* Notification dropdown */
+    .dropdown-menu {
+        background: var(--dark-gray);
+        border: 1px solid var(--border);
+        color: var(--crisp-white);
+    }
+
+    .dropdown-header {
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .dropdown-divider {
+        border-color: var(--border);
+    }
+
+    /* Badge styling */
+    .badge.bg-light {
+        background: var(--medium-gray) !important;
+        color: var(--text-muted) !important;
+    }
+
+    .badge.bg-primary {
+        background: var(--bold-red) !important;
+        color: var(--crisp-white) !important;
+    }
+
+    .badge.bg-danger {
+        background: var(--bold-red) !important;
+        color: var(--crisp-white) !important;
+    }
+
+    /* Navbar toggler */
+    .navbar-toggler {
+        background: var(--medium-gray) !important;
+        border: 1px solid var(--border);
+    }
+
+    .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+
+    @media (max-width: 991px) {
+        .buyer-navbar .nav-link {
+            padding: 10px 15px !important;
+        }
+        
+        .cart-badge {
+            position: static;
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        .user-dropdown .dropdown-menu {
+            background: var(--dark-gray);
+            border: 1px solid var(--border);
+        }
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-dark buyer-navbar">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="{{ url_for('buyer') }}">
+            <i class="bi bi-shop-window me-2"></i>Mode S7vn
+            <span class="badge bg-light ms-2" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;">Buyer</span>
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#buyerNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="buyerNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'buyer' }}" 
+                       href="{{ url_for('buyer') }}">
+                        <i class="bi bi-grid"></i>Browse Products
+                    </a>
+                </li>
+                
+                <li class="nav-item position-relative">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'view_cart' }}" 
+                       href="{{ url_for('view_cart') }}">
+                        <i class="bi bi-cart3"></i>Cart
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'buyer_orders' }}" 
+                       href="{{ url_for('buyer_orders') }}">
+                        <i class="bi bi-bag-check"></i>My Orders
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Notification Bell -->
+            <ul class="navbar-nav me-3">
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" role="button" 
+                       data-bs-toggle="dropdown" aria-expanded="false" id="notificationBell">
+                        <i class="bi bi-bell fs-5" style="color: var(--text-muted);"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none;">
+                            0
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" style="width: 350px; max-height: 400px; overflow-y: auto;" id="notificationDropdown">
+                        <li><h6 class="dropdown-header">Notifications</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li id="notificationList">
+                            <div class="text-center p-3">
+                                <small style="color: var(--text-muted);">No notifications</small>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-center" href="#" onclick="markAllNotificationsRead(); return false;" style="color: var(--text-muted);">
+                                <small>Mark all as read</small>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+            
+            <!-- User Dropdown -->
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown user-dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" 
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle me-2"></i>{{ session.get('first_name', 'User') }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item {{ 'active' if request.endpoint == 'buyer_profile' }}" href="{{ url_for('buyer_profile') }}">
+                                <i class="bi bi-person"></i>My Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('buyer_orders') }}">
+                                <i class="bi bi-bag-check"></i>My Orders
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item {{ 'active' if request.endpoint == 'buyer_wishlist' }}" href="{{ url_for('buyer_wishlist') }}">
+                                <i class="bi bi-heart"></i>Wishlist
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('chat') }}">
+                                <i class="bi bi-chat-dots"></i>Messages
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                                <i class="bi bi-box-arrow-right"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<script>
+// Update cart badge on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateCartBadge();
+});
+
+function updateCartBadge() {
+    // Get cart count from server (optional)
+    fetch('/cart/count')
+        .then(response => response.json())
+        .then(data => {
+            if (data.count > 0) {
+                document.getElementById('cartBadge').textContent = data.count;
+                document.getElementById('cartBadge').style.display = 'inline-block';
+            } else {
+                document.getElementById('cartBadge').style.display = 'none';
+            }
+        })
+        .catch(() => {
+            // If endpoint doesn't exist yet, hide badge
+            document.getElementById('cartBadge').style.display = 'none';
+        });
+}
+
+function showToast(type, message) {
+    let container = document.getElementById('globalToastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'globalToastContainer';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'flash-toast ' + (type || 'info');
+
+    const icon = document.createElement('i');
+    if (type === 'success') icon.className = 'bi bi-check-circle-fill text-success';
+    else if (type === 'error') icon.className = 'bi bi-x-circle-fill text-danger';
+    else icon.className = 'bi bi-info-circle-fill text-info';
+
+    const text = document.createElement('div');
+    text.textContent = message;
+    text.style.color = 'var(--text-muted)';
+
+    toast.appendChild(icon);
+    toast.appendChild(text);
+    container.appendChild(toast);
+
+    // Trigger animation
+    requestAnimationFrame(() => toast.classList.add('show'));
+
+    // Auto-remove after 4 seconds
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 250);
+    }, 4000);
+}
+
+// Export function for use in other pages
+window.updateCartBadge = updateCartBadge;
+window.showToast = showToast;
+
+// Notifications
+function loadNotifications() {
+    fetch('/notifications')
+        .then(response => response.json())
+        .then(data => {
+            const badge = document.getElementById('notificationBadge');
+            const list = document.getElementById('notificationList');
+            
+            if (data.unread_count > 0) {
+                badge.textContent = data.unread_count;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+            
+            if (data.notifications.length === 0) {
+                list.innerHTML = '<div class="text-center p-3"><small style="color: var(--text-muted);">No notifications</small></div>';
+            } else {
+                list.innerHTML = data.notifications.map(notif => `
+                    <a class="dropdown-item ${notif.is_read ? '' : 'bg-light'}" href="${notif.link || '#'}" onclick="markNotificationRead(${notif.id})" style="color: var(--text-muted); ${!notif.is_read ? 'background-color: var(--medium-gray) !important;' : ''}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong style="color: var(--crisp-white);">${notif.title}</strong>
+                                <p class="mb-0 small" style="color: var(--text-muted);">${notif.message}</p>
+                            </div>
+                            ${!notif.is_read ? '<span class="badge bg-primary">New</span>' : ''}
+                        </div>
+                        <small style="color: var(--text-muted);">${new Date(notif.created_at).toLocaleString()}</small>
+                    </a>
+                `).join('');
+            }
+        })
+        .catch(err => console.error('Error loading notifications:', err));
+}
+
+function markNotificationRead(notificationId) {
+    fetch(`/notifications/mark-read/${notificationId}`, { method: 'POST' })
+        .then(() => loadNotifications());
+}
+
+function markAllNotificationsRead() {
+    fetch('/notifications/mark-all-read', { method: 'POST' })
+        .then(() => loadNotifications());
+}
+
+// Load notifications on page load and refresh every 30 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    loadNotifications();
+    setInterval(loadNotifications, 30000);
+});
+</script>

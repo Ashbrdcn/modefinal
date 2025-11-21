@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --bg-dark: #050505;
+      --bg-card: #111111;
+      --text-main: #f5f5f5;
+      --text-muted: #c2c2c2;
+      --accent-red: #d62828;
+      --accent-hover: #ff3b3b;
+      --border: #262626;
+    }
+
+    body { background: radial-gradient(circle at top, rgba(255,255,255,0.08), transparent 60%), var(--bg-dark); color: var(--text-main); font-family: 'Poppins', sans-serif; }
+    .card { border: 1px solid var(--border); box-shadow: 0 25px 60px rgba(0,0,0,0.65); border-radius: 16px; background: var(--bg-card); }
+    .section-title { font-weight: 700; color: var(--text-main); }
+    .kv { margin-bottom: .35rem; }
+    .kv .k { color: var(--text-muted); min-width: 180px; display: inline-block; }
+    .doc-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: rgba(214,40,40,0.15); border: 1px solid var(--border); color: var(--text-main) !important; }
+    .doc-badge.bg-light,
+    .doc-badge.text-dark { background: rgba(214,40,40,0.15) !important; color: var(--text-main) !important; }
+    .text-muted { color: var(--text-muted) !important; }
+    .btn-primary { background: var(--accent-red); border-color: var(--accent-red); box-shadow: 0 12px 30px rgba(214,40,40,0.35); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 16px 36px rgba(255,59,59,0.45); }
+    .badge { background: rgba(214,40,40,0.15); color: var(--text-main); border: 1px solid var(--border); border-radius: 999px; }
+    .text-success, .text-danger { color: var(--text-muted) !important; }
+  </style>
+</head>
+<body>
+  {% include 'components/buyer_nav.html' %}
+
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h2 class="mb-0"><i class="bi bi-person-circle me-2"></i>My Profile</h2>
+      <a href="{{ url_for('buyer_profile_edit') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-pencil-square me-1"></i>Edit Profile
+      </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const flashes = [
+          {% for category, message in messages %}
+          {category: '{{ category }}', message: {{ message|tojson }}},
+          {% endfor %}
+        ];
+        flashes.forEach(f => {
+          let type = 'info';
+          if (f.category === 'success') type = 'success';
+          else if (f.category === 'error' || f.category === 'danger' || f.category === 'warning') type = 'error';
+          if (window.showToast) {
+            window.showToast(type, f.message);
+          }
+        });
+      });
+    </script>
+    {% endif %}
+    {% endwith %}
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card p-4">
+          <h5 class="section-title mb-3">Personal Information</h5>
+          <div class="kv"><span class="k">Name</span> <strong>{{ user.first_name }} {{ user.last_name }}</strong></div>
+          <div class="kv"><span class="k">Email</span> {{ user.email }}</div>
+          <div class="kv"><span class="k">Phone</span> {{ user.phone or '—' }}</div>
+          <div class="kv"><span class="k">Account Type</span> <span class="badge bg-primary">{{ user.account_type|capitalize }}</span></div>
+          <div class="kv"><span class="k">Account Status</span> <span class="badge {{ 'bg-success' if user.status=='approved' else 'bg-warning' if user.status=='pending' else 'bg-danger' }}">{{ user.status|capitalize }}</span></div>
+          <div class="kv"><span class="k">Email Verified</span> {% if user.email_verified %}<span class="text-success"><i class="bi bi-check-circle"></i> Yes</span>{% else %}<span class="text-danger"><i class="bi bi-x-circle"></i> No</span>{% endif %}</div>
+          <div class="kv"><span class="k">Joined</span> {{ user.created_at }}</div>
+        </div>
+
+        <div class="card p-4 mt-4">
+          <h5 class="section-title mb-3">Address</h5>
+          <div class="kv"><span class="k">Street</span> {{ user.street or '—' }}</div>
+          <div class="kv"><span class="k">Barangay</span> {{ user.barangay_name or '—' }}</div>
+          <div class="kv"><span class="k">City/Municipality</span> {{ user.municipality_name or '—' }}</div>
+          <div class="kv"><span class="k">Province</span> {{ user.province_name or '—' }}</div>
+          <div class="kv"><span class="k">Region</span> {{ user.region_name or '—' }}</div>
+          <div class="kv"><span class="k">ZIP Code</span> {{ user.zip_code or '—' }}</div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card p-4">
+          <h5 class="section-title mb-3">Documents</h5>
+          <div class="mb-2">
+            <span class="k d-inline-block">Valid ID</span>
+            {% if user.valid_id %}
+              <span class="doc-badge badge bg-light text-dark"><i class="bi bi-file-earmark-image"></i> {{ user.valid_id }}</span>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </div>
+          {% if user.account_type != 'buyer' %}
+          {% if user.business_permit %}
+          <div class="mb-2"><span class="k d-inline-block">Business Permit</span> <span class="doc-badge badge bg-light text-dark"><i class="bi bi-file-earmark"></i> {{ user.business_permit }}</span></div>
+          {% endif %}
+          {% if user.orcr_image %}
+          <div class="mb-2"><span class="k d-inline-block">ORCR</span> <span class="doc-badge badge bg-light text-dark"><i class="bi bi-file-earmark-image"></i> {{ user.orcr_image }}</span></div>
+          {% endif %}
+          {% if user.vehicle_plate_image %}
+          <div class="mb-2"><span class="k d-inline-block">Vehicle Plate Photo</span> <span class="doc-badge badge bg-light text-dark"><i class="bi bi-file-earmark-image"></i> {{ user.vehicle_plate_image }}</span></div>
+          {% endif %}
+          {% endif %}
+        </div>
+
+        {% if user.account_type != 'buyer' and (user.store_name or user.product_category) %}
+        <div class="card p-4 mt-4">
+          <h5 class="section-title mb-3">Seller Details</h5>
+          <div class="kv"><span class="k">Store Name</span> {{ user.store_name or '—' }}</div>
+          <div class="kv"><span class="k">Product Category</span> {{ user.product_category or '—' }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

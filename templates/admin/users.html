@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Users</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --deep-black: #121212;
+            --crisp-white: #ffffff;
+            --bold-red: #dc3545;
+            --dark-gray: #1e1e1e;
+            --medium-gray: #2d2d2d;
+            --light-gray: #3a3a3a;
+            --text-muted: #dddddd; /* Brighter for better visibility */
+        }
+        
+        body {
+            background-color: var(--deep-black);
+            color: var(--crisp-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .admin-layout {
+            min-height: 100vh;
+        }
+        
+        .admin-sidebar {
+            width: 240px;
+            background: var(--dark-gray);
+            color: var(--crisp-white);
+            border-right: 1px solid var(--medium-gray);
+            padding: 20px 16px;
+        }
+        
+        .admin-sidebar .brand {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--bold-red);
+        }
+        
+        .admin-sidebar .nav-link {
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .admin-sidebar .nav-link.active,
+        .admin-sidebar .nav-link:hover {
+            background: var(--bold-red);
+            color: var(--crisp-white);
+        }
+        
+        .admin-content {
+            padding: 24px;
+            background-color: var(--deep-black);
+        }
+        
+        /* Card styling */
+        .card {
+            background-color: var(--dark-gray);
+            border: 1px solid var(--medium-gray);
+            color: var(--crisp-white);
+        }
+        
+        .card-body {
+            color: var(--crisp-white);
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Form styling */
+        .form-control, .form-select {
+            background-color: var(--medium-gray);
+            border: 1px solid var(--light-gray);
+            color: var(--crisp-white);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background-color: var(--medium-gray);
+            border-color: var(--bold-red);
+            color: var(--crisp-white);
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+        
+        .form-label {
+            color: var(--crisp-white);
+            font-weight: 500;
+        }
+        
+        /* Button styling */
+        .btn-primary {
+            background-color: var(--bold-red);
+            border-color: var(--bold-red);
+        }
+        
+        .btn-primary:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+        
+        .btn-secondary {
+            background-color: var(--medium-gray);
+            border-color: var(--light-gray);
+            color: var(--crisp-white);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--light-gray);
+            border-color: var(--text-muted);
+            color: var(--crisp-white);
+        }
+        
+        .btn-outline-secondary {
+            color: var(--text-muted);
+            border-color: var(--light-gray);
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: var(--light-gray);
+            border-color: var(--text-muted);
+            color: var(--crisp-white);
+        }
+        
+        .btn-outline-primary {
+            color: var(--bold-red);
+            border-color: var(--bold-red);
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--bold-red);
+            border-color: var(--bold-red);
+            color: var(--crisp-white);
+        }
+        
+        /* Alert styling */
+        .alert {
+            border: none;
+            color: var(--crisp-white);
+        }
+        
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.2);
+            border-left: 4px solid var(--bold-red);
+        }
+        
+        .alert-success {
+            background-color: rgba(25, 135, 84, 0.2);
+            border-left: 4px solid #198754;
+        }
+        
+        .alert-info {
+            background-color: rgba(13, 110, 253, 0.2);
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .alert-warning {
+            background-color: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #ffc107;
+        }
+        
+        /* Table styling - IMPROVED TEXT VISIBILITY */
+        .table {
+            color: var(--crisp-white);
+            border-color: var(--medium-gray);
+        }
+        
+        .table-dark {
+            background-color: var(--medium-gray) !important;
+            color: var(--crisp-white);
+        }
+        
+        .table-striped > tbody > tr:nth-of-type(odd) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .table-hover > tbody > tr:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Make all table text more visible */
+        .table td, .table th {
+            color: var(--crisp-white) !important;
+        }
+        
+        .table td small {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Badge styling */
+        .badge {
+            color: var(--crisp-white);
+            font-weight: 500;
+        }
+        
+        .bg-success {
+            background-color: #198754 !important;
+        }
+        
+        .bg-warning {
+            background-color: #ffc107 !important;
+            color: #000 !important;
+        }
+        
+        .bg-danger {
+            background-color: var(--bold-red) !important;
+        }
+        
+        .bg-secondary {
+            background-color: var(--medium-gray) !important;
+        }
+        
+        .bg-info {
+            background-color: #0dcaf0 !important;
+            color: #000 !important;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark-gray);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--medium-gray);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--light-gray);
+        }
+        
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        
+        /* Filter section styling */
+        .filter-section {
+            background-color: var(--dark-gray);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--medium-gray);
+            margin-bottom: 20px;
+        }
+        
+        /* Table responsive improvements */
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        /* Improved empty state visibility */
+        .empty-state {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Status select styling */
+        .status-select {
+            min-width: 120px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout d-flex">
+        <nav class="admin-sidebar d-flex flex-column">
+            <div class="brand mb-3">ADMIN</div>
+            <ul class="nav flex-column mb-4">
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if admin_active == 'dashboard' else '' }}" href="{{ url_for('admin') }}">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if admin_active == 'users' else '' }}" href="{{ url_for('admin_users') }}">
+                        <i class="bi bi-people me-2"></i>Users
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if admin_active == 'products' else '' }}" href="{{ url_for('admin_products') }}">
+                        <i class="bi bi-box-seam me-2"></i>Products
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if admin_active == 'orders' else '' }}" href="{{ url_for('admin_orders') }}">
+                        <i class="bi bi-cart-check me-2"></i>Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if admin_active == 'reports' else '' }}" href="{{ url_for('admin_reports') }}">
+                        <i class="bi bi-graph-up me-2"></i>Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if admin_active == 'notifications' else '' }}" href="{{ url_for('admin_notifications') }}">
+                        <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                </li>
+            </ul>
+            <div class="mt-auto small text-muted">
+                <a href="{{ url_for('landing') }}" class="nav-link px-0">&larr; Back to site</a>
+            </div>
+        </nav>
+        <main class="admin-content flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Users Management</h2>
+                <a href="{{ url_for('admin') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <h5 class="mb-3 text-white"><i class="bi bi-funnel me-2"></i>Filter Users</h5>
+                <form method="get" action="{{ url_for('admin_users') }}" class="row g-2 align-items-end">
+                    <div class="col-sm-3">
+                        <label class="form-label">Role</label>
+                        <select name="role" class="form-select">
+                            <option value="">All roles</option>
+                            <option value="buyer" {{ 'selected' if filter_role == 'buyer' else '' }}>Buyer</option>
+                            <option value="seller" {{ 'selected' if filter_role == 'seller' else '' }}>Seller</option>
+                            <option value="rider" {{ 'selected' if filter_role == 'rider' else '' }}>Rider</option>
+                            <option value="admin" {{ 'selected' if filter_role == 'admin' else '' }}>Admin</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All statuses</option>
+                            <option value="pending" {{ 'selected' if filter_status == 'pending' else '' }}>Pending</option>
+                            <option value="approved" {{ 'selected' if filter_status == 'approved' else '' }}>Approved</option>
+                            <option value="rejected" {{ 'selected' if filter_status == 'rejected' else '' }}>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label">Search</label>
+                        <input type="text" class="form-control" name="q" placeholder="Name or email" value="{{ search_query or '' }}">
+                    </div>
+                    <div class="col-sm-2 d-grid">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Users Table -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0 text-white"><i class="bi bi-list-ul me-2"></i>Users List</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Phone</th>
+                                    <th>Created</th>
+                                    <th>Email Verified</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if users %}
+                                    {% for user in users %}
+                                    <tr>
+                                        <td><strong>{{ user.id }}</strong></td>
+                                        <td>{{ user.first_name }} {{ user.last_name }}</td>
+                                        <td>{{ user.email }}</td>
+                                        <td>
+                                            <span class="badge bg-secondary text-uppercase">
+                                                {{ user.account_type }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge {{ 'bg-warning text-dark' if user.status == 'pending' else 'bg-success' if user.status == 'approved' else 'bg-danger' }}">
+                                                {{ user.status|title }}
+                                            </span>
+                                        </td>
+                                        <td>{{ user.phone or '-' }}</td>
+                                        <td>
+                                            {% if user.created_at %}
+                                                {{ user.created_at.strftime('%Y-%m-%d') }}<br>
+                                                <small>{{ user.created_at.strftime('%H:%M') }}</small>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if user.email_verified %}
+                                                <span class="badge bg-success">Yes</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">No</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a href="{{ url_for('admin_edit_user', user_id=user.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form method="post" action="{{ url_for('admin_update_user_status', user_id=user.id) }}" class="d-flex gap-1">
+                                                    <select name="status" class="form-select form-select-sm status-select">
+                                                        <option value="pending" {{ 'selected' if user.status == 'pending' else '' }}>Pending</option>
+                                                        <option value="approved" {{ 'selected' if user.status == 'approved' else '' }}>Approved</option>
+                                                        <option value="rejected" {{ 'selected' if user.status == 'rejected' else '' }}>Rejected</option>
+                                                        <option value="blocked" {{ 'selected' if user.status == 'blocked' else '' }}>Blocked</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Update Status">
+                                                        <i class="bi bi-check2"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="9" class="text-center empty-state py-4">
+                                            <i class="bi bi-people display-4 d-block mb-2"></i>
+                                            No users found for the selected filters.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
